@@ -4,7 +4,7 @@ from core.access import allow
 from core.db import transaction
 from core.jobs import enqueue
 from domain.forecasts import forecast
-from domain.panels import latest, out_loan, panel
+from domain.panels import latest, out_loan, panel, reserved
 from domain.surveys import SurveyForm, notes, record, survey
 
 router = APIRouter(tags=["Blackout clip gauges and aperture quantiles"])
@@ -13,7 +13,8 @@ router = APIRouter(tags=["Blackout clip gauges and aperture quantiles"])
 @router.get("/panels/{code}")
 def inventory(code: str, _user=Depends(allow())):
     with transaction() as conn:
-        return {**panel(conn, code), "latest_survey": latest(conn, code), "open_loan": out_loan(conn, code)}
+        return {**panel(conn, code), "latest_survey": latest(conn, code),
+                "open_loan": out_loan(conn, code), "clamp_bar_reservation": reserved(conn, code)}
 
 
 @router.post("/panels/{code}/surveys", status_code=201)

@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.errors import DomainError
-from domain.panels import latest, out_loan, panel
+from domain.panels import latest, out_loan, panel, reserved
 
 CORNERS = ("NW", "NE", "SW", "SE")
 
@@ -41,6 +41,8 @@ def record(conn, code, form, actor):
     panel(conn, code, lock=True)
     if out_loan(conn, code):
         raise DomainError(409, "Return the borrowed panel before recording a new baseline survey")
+    if reserved(conn, code):
+        raise DomainError(409, "A sealed clamp bar loan holds this panel; it cannot be re-measured")
     current = latest(conn, code)
     keys = {(row.corner, row.dial_pct, row.progress) for row in form.gaps}
     if len(keys) != len(form.gaps):

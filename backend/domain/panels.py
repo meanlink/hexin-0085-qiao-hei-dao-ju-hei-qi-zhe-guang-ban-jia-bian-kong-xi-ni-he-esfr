@@ -19,3 +19,9 @@ def out_loan(conn, code):
     return conn.execute(
         "SELECT * FROM gallery_loans WHERE panel_code=%s AND state<>'returned'", (code,),
     ).fetchone()
+
+
+def reserved(conn, code):
+    return conn.execute(
+        "SELECT * FROM clamp_bar_loan_panels WHERE panel_code=%s", (code,),
+    ).fetchone()

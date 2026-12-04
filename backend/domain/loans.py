@@ -2,7 +2,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from core.errors import DomainError
 from domain.forecasts import forecast
-from domain.panels import latest, out_loan, panel
+from domain.panels import latest, out_loan, panel, reserved
 
 
 class LoanForm(BaseModel):
@@ -29,6 +29,8 @@ def send(conn, code, form, witness):
         raise DomainError(409, "Complete all corners and pass the aperture risk bound before lending")
     if out_loan(conn, code):
         raise DomainError(409, "Panel is already out on exhibition loan")
+    if reserved(conn, code):
+        raise DomainError(409, "Panel is held by a sealed clamp bar loan")
     return conn.execute(
         """INSERT INTO gallery_loans (ref,panel_code,survey_ref,venue,original_plate,released_by)
            VALUES (%s,%s,%s,%s,%s,%s) RETURNING *""",
